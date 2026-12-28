@@ -81,13 +81,15 @@ class OpenscapParser:
                 if severity == "Unknown":
                     severity = "Info"
                 references = ""
-                # get references.
+                # get references. Checks can be nested in a complex-check, and "name" is optional:
+                # checks that run a script or external OVAL content only have an "href".
                 for check_content in rule_result.findall(
-                    f"./{namespace}check/{namespace}check-content-ref",
+                    f".//{namespace}check/{namespace}check-content-ref",
                 ):
-                    references += (
-                        "**name:** : " + check_content.attrib["name"] + "\n"
-                    )
+                    if check_content.get("name"):
+                        references += (
+                            "**name:** : " + check_content.attrib["name"] + "\n"
+                        )
                     references += (
                         "**href** : " + check_content.attrib["href"] + "\n"
                     )
@@ -124,8 +126,9 @@ class OpenscapParser:
                             endpoint = Endpoint.from_uri(ip) if "://" in ip else Endpoint.from_uri("//" + ip)
                         finding.unsaved_endpoints.append(endpoint)
 
+                # rules can share a check, or have none, so the rule is part of the key
                 dupe_key = hashlib.sha256(
-                    references.encode("utf-8"),
+                    (rule_result.attrib["idref"] + "\n" + references).encode("utf-8"),
                 ).hexdigest()
                 if dupe_key in dupes:
                     find = dupes[dupe_key]
