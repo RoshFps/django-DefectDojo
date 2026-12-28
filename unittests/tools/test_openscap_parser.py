@@ -64,3 +64,37 @@ class TestOpenscapParser(DojoTestCase):
         self.assertEqual("lower.test.net", self.get_unsaved_locations(finding)[0].host)
         self.assertEqual("192.168.248.1", self.get_unsaved_locations(finding)[1].host)
         self.assertEqual("2001:8::1", self.get_unsaved_locations(finding)[2].host)
+
+    def test_openscap_parser_reports_every_failed_rule(self):
+        with (get_unit_tests_scans_path("openscap") / "check_references.xccdf.xml").open(encoding="utf-8") as testfile:
+            findings = OpenscapParser().get_findings(testfile, Test())
+        self.validate_locations(findings)
+        # the rule that failed for two instances is still one finding
+        self.assertEqual(
+            [
+                "Ensure Software Patches Installed",
+                "Disable SSH Root Login",
+                "Disable SSH Access via Empty Passwords",
+                "Ensure the audit Package is Installed",
+                "Enable the auditd Service",
+                "Add nodev Option to Removable Media Partitions",
+            ],
+            [finding.title for finding in findings],
+        )
+        self.assertEqual(
+            ["High", "Medium", "High", "Medium", "Medium", "Low"],
+            [finding.severity for finding in findings],
+        )
+
+    def test_openscap_parser_check_references(self):
+        with (get_unit_tests_scans_path("openscap") / "check_references.xccdf.xml").open(encoding="utf-8") as testfile:
+            findings = OpenscapParser().get_findings(testfile, Test())
+        # external OVAL content: the reference has no name
+        self.assertEqual("**href** : https://example.com/oval/linux.oval.xml\n", findings[0].references)
+        # complex-check: an OVAL check and a script, which has no name
+        self.assertEqual(
+            "**name:** : oval:org.example:def:1\n"
+            "**href** : linux-oval.xml\n"
+            "**href** : sce/sshd_disable_root_login.sh\n",
+            findings[1].references,
+        )
