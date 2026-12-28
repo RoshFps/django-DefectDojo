@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2" id="xccdf_org.example_benchmark_linux" resolved="1" xml:lang="en">
+  <status>accepted</status>
+  <title>Example Linux benchmark</title>
+  <version>1.0</version>
+  <Rule id="xccdf_org.example_rule_security_patches_up_to_date" severity="high" selected="true">
+    <title>Ensure Software Patches Installed</title>
+  </Rule>
+  <Rule id="xccdf_org.example_rule_sshd_disable_root_login" severity="medium" selected="true">
+    <title>Disable SSH Root Login</title>
+  </Rule>
+  <Rule id="xccdf_org.example_rule_sshd_disable_empty_passwords" severity="high" selected="true">
+    <title>Disable SSH Access via Empty Passwords</title>
+  </Rule>
+  <Rule id="xccdf_org.example_rule_package_audit_installed" severity="medium" selected="true">
+    <title>Ensure the audit Package is Installed</title>
+  </Rule>
+  <Rule id="xccdf_org.example_rule_service_auditd_enabled" severity="medium" selected="true">
+    <title>Enable the auditd Service</title>
+  </Rule>
+  <Rule id="xccdf_org.example_rule_mount_option_nodev" severity="low" selected="true" multiple="true">
+    <title>Add nodev Option to Removable Media Partitions</title>
+  </Rule>
+  <Rule id="xccdf_org.example_rule_selinux_state" severity="high" selected="true">
+    <title>Ensure SELinux State is Enforcing</title>
+  </Rule>
+  <TestResult id="xccdf_org.example_testresult_1" end-time="2026-01-01T00:00:00+00:00">
+    <title>Example result</title>
+    <target>server.example.com</target>
+    <target-address>192.0.2.10</target-address>
+    <!-- external OVAL content: the reference has no name -->
+    <rule-result idref="xccdf_org.example_rule_security_patches_up_to_date" severity="high">
+      <result>fail</result>
+      <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+        <check-content-ref href="https://example.com/oval/linux.oval.xml"/>
+      </check>
+    </rule-result>
+    <!-- complex-check: an OVAL check and a script, which has no name -->
+    <rule-result idref="xccdf_org.example_rule_sshd_disable_root_login" severity="medium">
+      <result>fail</result>
+      <complex-check operator="AND">
+        <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+          <check-content-ref name="oval:org.example:def:1" href="linux-oval.xml"/>
+        </check>
+        <check system="http://open-scap.org/page/SCE">
+          <check-content-ref href="sce/sshd_disable_root_login.sh"/>
+        </check>
+      </complex-check>
+    </rule-result>
+    <rule-result idref="xccdf_org.example_rule_sshd_disable_empty_passwords" severity="high">
+      <result>fail</result>
+      <complex-check operator="AND">
+        <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+          <check-content-ref name="oval:org.example:def:2" href="linux-oval.xml"/>
+        </check>
+        <check system="http://open-scap.org/page/SCE">
+          <check-content-ref href="sce/sshd_disable_empty_passwords.sh"/>
+        </check>
+      </complex-check>
+    </rule-result>
+    <!-- two rules that share one check -->
+    <rule-result idref="xccdf_org.example_rule_package_audit_installed" severity="medium">
+      <result>fail</result>
+      <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+        <check-content-ref name="oval:org.example:def:3" href="linux-oval.xml"/>
+      </check>
+    </rule-result>
+    <rule-result idref="xccdf_org.example_rule_service_auditd_enabled" severity="medium">
+      <result>fail</result>
+      <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+        <check-content-ref name="oval:org.example:def:3" href="linux-oval.xml"/>
+      </check>
+    </rule-result>
+    <!-- one rule that failed for two instances -->
+    <rule-result idref="xccdf_org.example_rule_mount_option_nodev" severity="low">
+      <result>fail</result>
+      <instance context="mount">/media/usb</instance>
+      <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+        <check-content-ref name="oval:org.example:def:4" href="linux-oval.xml"/>
+      </check>
+    </rule-result>
+    <rule-result idref="xccdf_org.example_rule_mount_option_nodev" severity="low">
+      <result>fail</result>
+      <instance context="mount">/media/cdrom</instance>
+      <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+        <check-content-ref name="oval:org.example:def:4" href="linux-oval.xml"/>
+      </check>
+    </rule-result>
+    <rule-result idref="xccdf_org.example_rule_selinux_state" severity="high">
+      <result>pass</result>
+      <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+        <check-content-ref name="oval:org.example:def:5" href="linux-oval.xml"/>
+      </check>
+    </rule-result>
+    <score system="urn:xccdf:scoring:default" maximum="100">14.3</score>
+  </TestResult>
+</Benchmark>
