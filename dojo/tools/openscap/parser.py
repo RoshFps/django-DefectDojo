@@ -81,13 +81,13 @@ class OpenscapParser:
                 if severity == "Unknown":
                     severity = "Info"
                 references = ""
-                # get references.
+                # get references. A complex-check nests its checks, so search at every depth.
                 for check_content in rule_result.findall(
-                    f"./{namespace}check/{namespace}check-content-ref",
+                    f".//{namespace}check-content-ref",
                 ):
-                    references += (
-                        "**name:** : " + check_content.attrib["name"] + "\n"
-                    )
+                    # XCCDF makes the name optional: script checks (SCE) only have a href.
+                    if name := check_content.attrib.get("name"):
+                        references += "**name:** : " + name + "\n"
                     references += (
                         "**href** : " + check_content.attrib["href"] + "\n"
                     )
@@ -124,8 +124,10 @@ class OpenscapParser:
                             endpoint = Endpoint.from_uri(ip) if "://" in ip else Endpoint.from_uri("//" + ip)
                         finding.unsaved_endpoints.append(endpoint)
 
+                # The rule is part of the key: results without a reference, or rules that share a
+                # check, are still different findings.
                 dupe_key = hashlib.sha256(
-                    references.encode("utf-8"),
+                    (rule_result.attrib["idref"] + "\n" + references).encode("utf-8"),
                 ).hexdigest()
                 if dupe_key in dupes:
                     find = dupes[dupe_key]

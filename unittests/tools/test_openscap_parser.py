@@ -64,3 +64,27 @@ class TestOpenscapParser(DojoTestCase):
         self.assertEqual("lower.test.net", self.get_unsaved_locations(finding)[0].host)
         self.assertEqual("192.168.248.1", self.get_unsaved_locations(finding)[1].host)
         self.assertEqual("2001:8::1", self.get_unsaved_locations(finding)[2].host)
+
+    def test_every_check_type_is_imported(self):
+        with (get_unit_tests_scans_path("openscap") / "check_types.xccdf.xml").open(encoding="utf-8") as testfile:
+            findings = OpenscapParser().get_findings(testfile, Test())
+        self.validate_locations(findings)
+        self.assertEqual(
+            [
+                "xccdf_org.example_rule_script_check",
+                "xccdf_org.example_rule_complex_check",
+                "xccdf_org.example_rule_no_reference_one",
+                "xccdf_org.example_rule_no_reference_two",
+            ],
+            [finding.unique_id_from_tool for finding in findings],
+        )
+        script_check, complex_check, no_reference, _ = findings
+        # the reference of a script check has no name
+        self.assertEqual("**href** : checks/sce/script_check.sh\n", script_check.references)
+        # the references inside a complex-check are kept
+        self.assertIn("oval:org.example:def:1", complex_check.references)
+        self.assertIn("oval:org.example:def:2", complex_check.references)
+        self.assertEqual("High", complex_check.severity)
+        self.assertEqual("", no_reference.references)
+        for finding in findings:
+            self.assertEqual(2, len(self.get_unsaved_locations(finding)))

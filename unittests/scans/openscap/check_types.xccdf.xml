@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Benchmark xmlns="http://checklists.nist.gov/xccdf/1.2" id="xccdf_org.example_benchmark_check-types" resolved="1" xml:lang="en-US">
+  <status date="2026-12-31">draft</status>
+  <title>Benchmark with the check types of XCCDF</title>
+  <version>1.0</version>
+  <Rule id="xccdf_org.example_rule_script_check" selected="true" severity="medium">
+    <title>Script check whose reference has no name</title>
+    <check system="http://open-scap.org/page/SCE">
+      <check-import import-name="stdout"/>
+      <check-content-ref href="checks/sce/script_check.sh"/>
+    </check>
+  </Rule>
+  <Rule id="xccdf_org.example_rule_complex_check" selected="true" severity="high">
+    <title>Complex check with two references</title>
+    <complex-check operator="AND">
+      <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+        <check-content-ref href="example-oval.xml" name="oval:org.example:def:1"/>
+      </check>
+      <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+        <check-content-ref href="example-oval.xml" name="oval:org.example:def:2"/>
+      </check>
+    </complex-check>
+  </Rule>
+  <Rule id="xccdf_org.example_rule_no_reference_one" selected="true" severity="low">
+    <title>First result without a check</title>
+  </Rule>
+  <Rule id="xccdf_org.example_rule_no_reference_two" selected="true" severity="low">
+    <title>Second result without a check</title>
+  </Rule>
+  <TestResult id="xccdf_org.example_testresult_default" start-time="2026-12-31T10:00:00+00:00" end-time="2026-12-31T10:00:05+00:00" version="1.0">
+    <benchmark href="check_types.xccdf.xml" id="xccdf_org.example_benchmark_check-types"/>
+    <title>Scan result</title>
+    <target>host.example.org</target>
+    <target-address>192.0.2.10</target-address>
+    <rule-result idref="xccdf_org.example_rule_script_check" time="2026-12-31T10:00:01+00:00" severity="medium" weight="1.000000">
+      <result>fail</result>
+      <check system="http://open-scap.org/page/SCE">
+        <check-import import-name="stdout">setting is missing</check-import>
+        <check-content-ref href="checks/sce/script_check.sh"/>
+      </check>
+    </rule-result>
+    <rule-result idref="xccdf_org.example_rule_complex_check" time="2026-12-31T10:00:02+00:00" severity="high" weight="1.000000">
+      <result>fail</result>
+      <complex-check operator="AND">
+        <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+          <check-content-ref name="oval:org.example:def:1" href="example-oval.xml"/>
+        </check>
+        <check system="http://oval.mitre.org/XMLSchema/oval-definitions-5">
+          <check-content-ref name="oval:org.example:def:2" href="example-oval.xml"/>
+        </check>
+      </complex-check>
+    </rule-result>
+    <rule-result idref="xccdf_org.example_rule_no_reference_one" time="2026-12-31T10:00:03+00:00" severity="low" weight="1.000000">
+      <result>fail</result>
+    </rule-result>
+    <rule-result idref="xccdf_org.example_rule_no_reference_two" time="2026-12-31T10:00:04+00:00" severity="low" weight="1.000000">
+      <result>fail</result>
+    </rule-result>
+    <score system="urn:xccdf:scoring:default" maximum="100.000000">0.000000</score>
+  </TestResult>
+</Benchmark>
